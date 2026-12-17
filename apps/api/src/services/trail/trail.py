@@ -46,12 +46,19 @@ async def _build_trail_read(
         )).scalars().all()
         course_map = {c.id: c for c in courses}
 
-    # Batch fetch chapter activity counts per course (for total_steps)
+    # Batch fetch chapter activity counts per course (for total_steps).
+    # Only PUBLISHED activities count, matching is_course_fully_completed: a
+    # draft is never shown to the learner, so counting it would cap progress
+    # below 100% for a learner who has finished everything they can see.
     course_total_steps_map: dict[int, int] = {}
     if with_course_info and course_ids:
         step_counts = (await db_session.execute(
             select(ChapterActivity.course_id, func.count(ChapterActivity.id))  # type: ignore
-            .where(ChapterActivity.course_id.in_(course_ids))  # type: ignore
+            .join(Activity, Activity.id == ChapterActivity.activity_id)  # type: ignore
+            .where(
+                ChapterActivity.course_id.in_(course_ids),  # type: ignore
+                Activity.published == True,  # noqa: E712
+            )
             .group_by(ChapterActivity.course_id)
         )).all()
         course_total_steps_map = {row[0]: row[1] for row in step_counts}
