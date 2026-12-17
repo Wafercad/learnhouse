@@ -120,6 +120,16 @@ timestamp. This is the "campus acted as learner X" trail (mirrors the audit expe
   rw; or read-only for a reconciliation credential). Store it as a **secret** in
   `campus_service` config (never in code/logs; rotatable — constitution rules).
 
+### 3.7 Authoring-only sessions
+
+With the flag on, Cloud Campus is the learners' only way in, so LearnHouse sessions
+are for authors. `get_current_user` calls `require_authoring_session` for every
+session (cookie or Bearer JWT): it admits a superadmin or a user whose role in some
+org has `courses.action_create`, and answers 403 to anyone else. Without it, any
+learner could sign in to LearnHouse through SSO and read every published course in
+the org, enrolled or not. The service token's on-behalf calls never reach this
+check, so Campus progress, quizzes and submissions are unaffected.
+
 ## 4. `campus_service` (consumer) contract
 
 Every LH call from campus:

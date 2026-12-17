@@ -27,6 +27,7 @@ from sqlmodel import select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
 from src.core.events.database import get_db_session
+from src.db.roles import Role
 from src.db.user_audit_events import UserAuditEventType
 from src.db.user_organizations import UserOrganization
 from src.db.users import AnonymousUser, APITokenUser, PublicUser, User
@@ -54,6 +55,37 @@ def service_integration_allowed(user: object) -> bool:
     for ordinary org API tokens, which stay rejected.
     """
     return _feature_enabled() and _is_service_token(user)
+
+
+LEARNER_SESSION_DETAIL = "LearnHouse is for course authors. Learners use Cloud Campus."
+
+
+async def require_authoring_session(db_session: AsyncSession, user: User) -> None:
+    """Refuse a learner's own LearnHouse session while Cloud Campus fronts learners.
+
+    With the feature on, Campus serves every learner through the service token
+    (``X-On-Behalf-Of-User``), which never reaches this check. A learner signed in
+    to LearnHouse directly would otherwise read every published course in the org,
+    enrolled or not. So a session (cookie or Bearer JWT) is honoured only for a
+    superadmin or a user whose role in some org may create courses.
+    """
+    if not _feature_enabled() or user.is_superadmin:
+        return
+    rights = await db_session.execute(
+        select(Role.rights)
+        .join(UserOrganization, UserOrganization.role_id == Role.id)  # type: ignore
+        .where(UserOrganization.user_id == user.id)
+    )
+    if any(_creates_courses(r) for r in rights.scalars()):
+        return
+    raise HTTPException(
+        status_code=status.HTTP_403_FORBIDDEN, detail=LEARNER_SESSION_DETAIL
+    )
+
+
+def _creates_courses(rights: object) -> bool:
+    courses = rights.get("courses") if isinstance(rights, dict) else None
+    return isinstance(courses, dict) and courses.get("action_create") is True
 
 
 async def require_trail_principal(

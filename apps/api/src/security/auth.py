@@ -626,6 +626,11 @@ async def get_current_user(
         if user.id is not None and _is_token_revoked_for_user(user.id, issued_at):
             raise credentials_exception
 
+        # Wafercad: while Cloud Campus fronts learners, sessions are for authors.
+        from src.security.service_integration import require_authoring_session
+
+        await require_authoring_session(db_session, user)
+
         public_user = PublicUser(**user.model_dump())
         request.state.user = public_user
         request.state.is_api_token = False
