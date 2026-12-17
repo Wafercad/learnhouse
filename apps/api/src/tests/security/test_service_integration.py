@@ -178,3 +178,41 @@ def test_service_integration_allowed_is_false_when_the_feature_is_off(monkeypatc
 def test_service_integration_allowed_is_false_for_a_session_user(monkeypatch):
     monkeypatch.setattr(si, "_feature_enabled", lambda: True)
     assert si.service_integration_allowed(object()) is False
+
+
+# --- authoring-only sessions (learners use Cloud Campus) ----------------------
+
+
+async def test_learner_session_is_refused_when_feature_on(db, monkeypatch, regular_user):
+    with pytest.raises(HTTPException) as exc:
+        await si.require_authoring_session(db, regular_user)
+    assert exc.value.status_code == 403
+
+
+async def test_author_session_is_admitted_when_feature_on(db, monkeypatch, admin_user):
+    await si.require_authoring_session(db, admin_user)
+
+
+async def test_superadmin_session_is_admitted_when_feature_on(db, monkeypatch, regular_user):
+    regular_user.is_superadmin = True
+    await si.require_authoring_session(db, regular_user)
+
+
+async def test_learner_session_is_unchanged_when_feature_off(db, monkeypatch, regular_user):
+    monkeypatch.setattr(si, "_feature_enabled", lambda: False)
+    await si.require_authoring_session(db, regular_user)
+
+
+async def test_get_current_user_refuses_a_learner_cookie(db, monkeypatch, regular_user):
+    from types import SimpleNamespace
+    from unittest.mock import Mock
+
+    from src.services.auth.session import mint_session_tokens
+
+    req = Mock()
+    req.headers = {"Authorization": ""}
+    req.cookies = {auth.JWT_COOKIE_NAME: mint_session_tokens(regular_user.email).access_token}
+    req.state = SimpleNamespace()
+    with pytest.raises(HTTPException) as exc:
+        await auth.get_current_user(req, db)
+    assert exc.value.status_code == 403
