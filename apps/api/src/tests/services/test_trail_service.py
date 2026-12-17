@@ -8,6 +8,7 @@ import pytest
 from fastapi import HTTPException
 
 from src.db.courses.activities import Activity, ActivitySubTypeEnum, ActivityTypeEnum
+from src.db.courses.chapter_activities import ChapterActivity
 from src.db.courses.courses import Course
 from src.db.trail_runs import TrailRun
 from src.db.trail_steps import TrailStep
@@ -153,6 +154,45 @@ class TestTrailService:
         assert populated.runs[0].course["course_uuid"] == course.course_uuid
         assert populated.runs[0].course_total_steps == 0
         assert populated.runs[0].steps[0].data["course"]["course_uuid"] == extra_course.course_uuid
+
+    @pytest.mark.asyncio
+    async def test_build_trail_read_total_steps_counts_published_activities_only(
+        self, db, org, course, chapter, activity, admin_user
+    ):
+        draft = Activity(
+            id=2,
+            name="Draft Activity",
+            activity_type=ActivityTypeEnum.TYPE_DYNAMIC,
+            activity_sub_type=ActivitySubTypeEnum.SUBTYPE_DYNAMIC_PAGE,
+            content={"type": "doc", "content": []},
+            published=False,
+            org_id=org.id,
+            course_id=course.id,
+            activity_uuid="activity_draft",
+            creation_date=str(datetime.now()),
+            update_date=str(datetime.now()),
+        )
+        db.add(draft)
+        await db.commit()
+        db.add(ChapterActivity(
+            order=2,
+            chapter_id=chapter.id,
+            activity_id=draft.id,
+            course_id=course.id,
+            org_id=org.id,
+            creation_date=str(datetime.now()),
+            update_date=str(datetime.now()),
+        ))
+        await db.commit()
+        trail = await _make_trail(db, org, admin_user)
+        trail_run = await _make_trail_run(db, trail, course, admin_user)
+        await _make_trail_step(db, trail, trail_run, activity, course, admin_user)
+
+        read = await _build_trail_read(trail, [trail_run], db, user_id=admin_user.id)
+
+        # The learner finished the only published activity: 1 of 1, not 1 of 2.
+        assert read.runs[0].course_total_steps == 1
+        assert len(read.runs[0].steps) == 1
 
     @pytest.mark.asyncio
     async def test_check_trail_presence_creates_trail_and_gets_existing_trail(
