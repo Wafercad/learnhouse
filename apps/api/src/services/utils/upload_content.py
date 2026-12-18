@@ -9,6 +9,7 @@ from pathlib import Path
 from fastapi import HTTPException, UploadFile
 from config.config import get_learnhouse_config
 from src.security.file_validation import validate_upload
+from src.services.blocks.inline_images import BLOCK, prepare_upload
 from src.services.utils.video_processing import ensure_faststart
 from src.services.courses.transfer.storage_utils import (
     get_storage_client,
@@ -123,6 +124,7 @@ async def upload_content(
     safe_dir = _safe_content_path(type_of_dir, uuid, directory)
     safe_path = _safe_content_path(type_of_dir, uuid, directory, file_and_format)
 
+    key = f"content/{type_of_dir}/{uuid}/{directory}/{file_and_format}"
     if content_delivery == "filesystem":
         ensure_directory_exists(safe_dir)
         # upload file to server
@@ -133,13 +135,15 @@ async def upload_content(
         # smoothly over HTTP (no-op for non-MP4 and when ffmpeg is absent).
         # Runs in a thread — the ffmpeg subprocess must not block the event loop.
         await asyncio.to_thread(ensure_faststart, safe_path)
+        if BLOCK.fullmatch(key):
+            await asyncio.to_thread(prepare_upload, key, Path(safe_path))
 
     elif content_delivery == "s3api":
         s3 = get_storage_client()
         if s3 is None:
             raise HTTPException(status_code=503, detail="Media storage is unavailable")
         bucket_name = get_s3_bucket_name()
-        s3_key = f"content/{type_of_dir}/{uuid}/{directory}/{file_and_format}"
+        s3_key = key
         # Processing scratch is ephemeral and never a second durable copy.
         # The context also removes scratch after encoding or upload failure.
         with tempfile.TemporaryDirectory(prefix="learnhouse-upload-") as scratch:
@@ -150,7 +154,9 @@ async def upload_content(
             try:
                 await asyncio.to_thread(s3.upload_file, local_path, bucket_name, s3_key,
                     ExtraArgs={"ContentType": content_type})
-                await asyncio.to_thread(s3.head_object, Bucket=bucket_name, Key=s3_key)
+                info = await asyncio.to_thread(s3.head_object, Bucket=bucket_name, Key=s3_key)
+                if BLOCK.fullmatch(key):
+                    await asyncio.to_thread(prepare_upload, key, Path(local_path), s3, bucket_name, info["ETag"])
             except (ClientError, BotoCoreError) as exc:
                 logger.warning("Object storage upload failed (%s)", type(exc).__name__)
                 raise HTTPException(status_code=503, detail="Media storage is unavailable") from exc

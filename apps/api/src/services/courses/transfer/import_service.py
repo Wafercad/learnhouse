@@ -4,6 +4,7 @@ Handles importing courses from ZIP packages
 Supports both local filesystem and S3/R2 cloud storage
 """
 
+import asyncio
 import json
 import os
 import shutil
@@ -17,6 +18,8 @@ from fastapi import HTTPException, Request, UploadFile
 from sqlmodel import select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
+from src.services.blocks.inline_images import derived_files
+from src.services.courses.transfer.storage_utils import prepare_import_preview
 from src.db.courses.activities import Activity, ActivityTypeEnum, ActivitySubTypeEnum
 from src.db.courses.blocks import Block, BlockTypeEnum
 from src.db.courses.chapter_activities import ChapterActivity
@@ -759,7 +762,8 @@ async def _import_activity(
     source_files_dir = os.path.join(activity_path, "files")
 
     if os.path.exists(source_files_dir):
-        shutil.copytree(source_files_dir, new_activity_path, dirs_exist_ok=True)
+        shutil.copytree(source_files_dir, new_activity_path, dirs_exist_ok=True,
+                        ignore=derived_files)
         # Upload to S3 if configured
         if is_s3_enabled():
             if not upload_directory_to_s3(new_activity_path, new_activity_path):
@@ -902,6 +906,9 @@ async def _import_block(
                             # Delete the old S3 key (uploaded with old UUID before rename)
                             old_s3_key = f"{new_activity_path}/dynamic/blocks/{block_type_folder}/{original_block_uuid}/{filename}"
                             delete_storage_file(old_s3_key)
+
+                        if block_type == BlockTypeEnum.BLOCK_IMAGE:
+                            await asyncio.to_thread(prepare_import_preview, new_file_path)
 
                         # Update file reference in block content
                         if 'file_id' in new_block_content:
