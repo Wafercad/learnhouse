@@ -8,7 +8,7 @@ general:
   # SECURITY: default to production-safe; enable with LEARNHOUSE_DEVELOPMENT_MODE=true for local dev.
   development_mode: false
   # Wafercad Academy: the service-integration token (on-behalf-of trail
-  # access for the campus BFF). Off = stock CE. Enable in WCC deployments with
+  # access for the campus BFF). Off = stock CE. Enable in WCA deployments with
   # WAFERCAD_SERVICE_INTEGRATION_ENABLED=true. See docs/WAFERCAD_SERVICE_INTEGRATION_TOKEN.md.
   wafercad_service_integration_enabled: false
 

@@ -13,7 +13,7 @@ boundary.
 
 ## 1. Why
 
-WCC runs LearnHouse as a **single-org** (Community Edition) headless engine, with
+WCA runs LearnHouse as a **single-org** (Community Edition) headless engine, with
 `campus_service` as the sole tenant fence and a **pure BFF** (the browser never holds a
 LearnHouse token). For that, `campus_service` must, using one platform credential, act on a
 **specific learner's** learning records within the one campus org:
@@ -113,7 +113,7 @@ timestamp. This is the "campus acted as learner X" trail (mirrors the audit expe
 
 ### 3.6 Config + minting
 - Config flag `WAFERCAD_SERVICE_INTEGRATION_ENABLED` (default **false**) gates §3.2–§3.4 — with
-  it off, the fork behaves like stock CE. Set true in WCC deployments.
+  it off, the fork behaves like stock CE. Set true in WCA deployments.
 - Mint the token via a **superadmin-only** path (extend `cli.py` or a `require_superadmin`
   route — not the public API): create an org-scoped `lh_` token for the campus org with
   `is_service_integration=true` and the needed `rights` (usergroups rw, assignments rw, trails
