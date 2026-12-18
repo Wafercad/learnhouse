@@ -1,4 +1,4 @@
-"""Wafercad Cloud Campus service-integration token — on-behalf-of trail access.
+"""Wafercad Academy service-integration token — on-behalf-of trail access.
 
 The campus BFF (``eda-services/campus_service``) drives LearnHouse headlessly with
 ONE platform credential (an org-scoped ``lh_`` API token flagged
@@ -49,7 +49,7 @@ def _is_service_token(user: object) -> bool:
 
 
 def service_integration_allowed(user: object) -> bool:
-    """True when ``user`` is the Cloud Campus service token and the feature is on.
+    """True when ``user`` is the Academy service token and the feature is on.
 
     Lets a router admit the platform's own integration without widening access
     for ordinary org API tokens, which stay rejected.
@@ -57,11 +57,11 @@ def service_integration_allowed(user: object) -> bool:
     return _feature_enabled() and _is_service_token(user)
 
 
-LEARNER_SESSION_DETAIL = "LearnHouse is for course authors. Learners use Cloud Campus."
+LEARNER_SESSION_DETAIL = "LearnHouse is for course authors. Learners use Academy."
 
 
 async def require_authoring_session(db_session: AsyncSession, user: User) -> None:
-    """Refuse a learner's own LearnHouse session while Cloud Campus fronts learners.
+    """Refuse a learner's own LearnHouse session while Academy fronts learners.
 
     With the feature on, Campus serves every learner through the service token
     (``X-On-Behalf-Of-User``), which never reaches this check. A learner signed in

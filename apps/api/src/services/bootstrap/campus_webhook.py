@@ -1,4 +1,4 @@
-"""The Academy's webhook endpoint for Wafercad Campus.
+"""The Academy's webhook endpoint for Wafercad Academy.
 
 Campus projects course headers; this endpoint is how it hears of a publish,
 rename or deletion at once instead of on its next periodic sweep. It is
@@ -78,7 +78,7 @@ def execute(session, request):
             org_id=foundation["org_id"],
             url=url,
             secret_encrypted=encrypt_secret(secret),
-            description="Wafercad Campus course projection",
+            description="Wafercad Academy course projection",
             events=events,
             is_active=True,
             created_by_user_id=foundation["admin_id"],

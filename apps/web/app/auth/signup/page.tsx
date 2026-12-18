@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation'
 import { Metadata } from 'next'
 
-// Self-service signup is disabled on Cloud Campus. Onboarding is invitation/
+// Self-service signup is disabled on Academy. Onboarding is invitation/
 // credential-based and owned by Wafercad: users are provisioned via the console
 // (invite code -> Wafercad account -> SSO hand-off). Any direct hit to
 // /auth/signup is bounced to the Wafercad login. The pre-auth course marketing

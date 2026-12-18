@@ -257,7 +257,7 @@ def test_role_id_for_maps_wafercad_roles():
     # author courses (5) rather than administer the instance (1).
     assert oidc._role_id_for("super_admin", cfg) == 5
     assert oidc._role_id_for("Super_Admin", cfg) == 5  # case-insensitive
-    # Everyone else does their job in Cloud Campus and arrives here as a member.
+    # Everyone else does their job in Academy and arrives here as a member.
     assert oidc._role_id_for("student", cfg) == 4
     assert oidc._role_id_for("instructor", cfg) == 4
     assert oidc._role_id_for("institution_admin", cfg) == 4

@@ -577,7 +577,7 @@ async def authorization_verify_api_token_permissions(
         'certifications', 'usergroups', 'payments', 'search', 'assignments'
     ]
 
-    # Wafercad Cloud Campus: a flagged service-integration token may also reach
+    # Wafercad Academy: a flagged service-integration token may also reach
     # `trails` (so the campus BFF can manage a learner's progress on-behalf-of).
     # Gated by the config flag so stock CE is unaffected; ordinary org tokens
     # still cannot touch trails.

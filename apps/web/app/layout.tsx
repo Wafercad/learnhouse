@@ -10,13 +10,13 @@ const wixMadeforText = Wix_Madefor_Text({
   variable: '--font-default',
 })
 
-// Brand every tab as Wafercad Cloud Campus. Pages that set their own title (e.g.
+// Brand every tab as Wafercad Academy. Pages that set their own title (e.g.
 // "Home — {org}") flow through the template and keep the brand as a suffix; pages
 // with no title fall back to the plain brand.
 export const metadata: Metadata = {
   title: {
-    default: 'Wafercad Cloud Campus',
-    template: '%s · Wafercad Cloud Campus',
+    default: 'Wafercad Academy',
+    template: '%s · Wafercad Academy',
   },
 }
 

@@ -1,4 +1,4 @@
-# LearnHouse — Wafercad Cloud Campus staging stack (VM-CAMPUS).
+# LearnHouse — Wafercad Academy staging stack (VM-CAMPUS).
 #
 # Per-service shape (api + web + db + redis; NOT collab), matching the VM nginx
 # reverse proxy in orchestrator/deploy/stage/nginx/campus.conf:
@@ -90,12 +90,12 @@ services:
     environment:
       - PORT=3000
       - HOSTNAME=0.0.0.0
-      # Browser + SSR reach the api through the public edge (campus.wafercad.com);
+      # Browser + SSR reach the api through the public edge (academy.wafercad.com);
       # campus.conf routes /api/ -> the api container. These override the
       # localhost defaults in apps/web/services/config/config.ts.
-      - NEXT_PUBLIC_LEARNHOUSE_BACKEND_URL=https://campus.wafercad.com/
-      - NEXT_PUBLIC_LEARNHOUSE_API_URL=https://campus.wafercad.com/api/v1/
-      - NEXT_PUBLIC_LEARNHOUSE_DOMAIN=campus.wafercad.com
+      - NEXT_PUBLIC_LEARNHOUSE_BACKEND_URL=https://academy.wafercad.com/
+      - NEXT_PUBLIC_LEARNHOUSE_API_URL=https://academy.wafercad.com/api/v1/
+      - NEXT_PUBLIC_LEARNHOUSE_DOMAIN=academy.wafercad.com
       - NEXT_PUBLIC_LEARNHOUSE_HTTPS=true
       # NEXT_PUBLIC_WC_* (SSO handoff back to the WCS console/IdP) come from
       # ../.env (learnhouse.stage.env).

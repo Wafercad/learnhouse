@@ -9,7 +9,7 @@ import {
   getServerAPIUrl,
 } from '@services/config/config'
 
-// Cloud Campus (LearnHouse) does NOT host its own login. Identity is owned by
+// Academy (LearnHouse) does NOT host its own login. Identity is owned by
 // Wafercad — the account service is the IdP — so /auth/login never renders a
 // form; it leaves.
 //

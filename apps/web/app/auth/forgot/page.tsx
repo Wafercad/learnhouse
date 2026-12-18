@@ -22,7 +22,7 @@ export async function generateMetadata(): Promise<Metadata> {
   }
 
   return {
-    title: 'Forgot Password' + ` — ${org?.name || 'Wafercad Cloud Campus'}`,
+    title: 'Forgot Password' + ` — ${org?.name || 'Wafercad Academy'}`,
     robots: { index: false, follow: false },
   }
 }

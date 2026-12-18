@@ -90,7 +90,7 @@ def execute(session, request):
         ).one_or_none()
         key = session.exec(
             select(APIToken).where(
-                APIToken.org_id == org.id, APIToken.name == "Wafercad Campus"
+                APIToken.org_id == org.id, APIToken.name == "Wafercad Academy"
             )
         ).one_or_none()
         receipt.update(org_id=org.id, org_uuid=org.org_uuid, slug=org.slug)
@@ -225,7 +225,7 @@ def execute(session, request):
     if not key:
         session.add(
             APIToken(
-                name="Wafercad Campus",
+                name="Wafercad Academy",
                 org_id=org.id,
                 created_by_user_id=user.id,
                 token_uuid="apitoken_" + str(uuid4()),

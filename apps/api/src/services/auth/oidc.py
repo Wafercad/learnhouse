@@ -1,7 +1,7 @@
 """Generic OIDC Relying-Party (SP) login for LearnHouse.
 
 LearnHouse federates to an external OpenID Provider — Wafercad's account_service
-— so a Wafercad-authenticated user lands in Cloud Campus without a second login.
+— so a Wafercad-authenticated user lands in Academy without a second login.
 This is the backend half of the ``auth/sso/*`` contract the frontend already
 speaks (``services/auth/sso.ts`` + ``app/auth/sso/callback``).
 
@@ -50,7 +50,7 @@ from src.services.users.users import create_user
 #
 # ONE entry, mirroring account_service's `_ROLE_TO_LEARNHOUSE`: only the platform
 # admin signs in to LearnHouse at all. Students, instructors and institution
-# admins do every one of their jobs in Cloud Campus — the browser never talks to
+# admins do every one of their jobs in Academy — the browser never talks to
 # LearnHouse (ADR-001) and campus_service reaches it with the service-integration
 # token — so granting them a role here handed out rights nobody arrives to use.
 #
@@ -325,7 +325,7 @@ async def _provision_user(
         await db_session.execute(select(Organization).where(Organization.slug == org_slug))
     ).scalars().first()
     if org is None:
-        raise OIDCError("unknown_org", f"No Cloud Campus organization for '{org_slug}'.")
+        raise OIDCError("unknown_org", f"No Academy organization for '{org_slug}'.")
 
     given_name, family_name = _split_name(claims)
     role_id = _role_id_for(claims.get("role"), cfg)
