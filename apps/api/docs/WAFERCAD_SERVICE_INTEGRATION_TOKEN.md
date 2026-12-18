@@ -2,7 +2,7 @@
 
 **Status:** spec (2026-08-25). Target repo: this fork (`Wafercad/learnhouse`, AGPL-3.0).
 **Consumer:** `eda-services/campus_service` (the Academy BFF). See the WCS-side design in
-`eda-services/docs/CLOUD_CAMPUS_ARCHITECTURE.md` §5.2 (this is the "thin additive fork" it
+`eda-services/docs/ACADEMY_ARCHITECTURE.md` §5.2 (this is the "thin additive fork" it
 refers to).
 
 This change is **contained to the AGPL fork** and remains AGPL. `campus_service` calls it only
