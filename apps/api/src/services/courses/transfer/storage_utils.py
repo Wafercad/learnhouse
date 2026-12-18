@@ -619,3 +619,16 @@ def upload_directory_to_s3_parallel(local_dir: str, s3_prefix: str, max_workers:
     with ThreadPoolExecutor(max_workers=max_workers) as pool:
         results = pool.map(lambda args: upload_file_to_s3(*args), uploads)
         return all(results)
+
+
+def prepare_import_preview(file_path: str) -> None:
+    """Generate from the final block filename, after package UUID remapping."""
+    from pathlib import Path
+    from src.services.blocks.inline_images import prepare_upload
+    if is_s3_enabled():
+        client = get_storage_client()
+        if client is None:
+            raise RuntimeError("Image storage is unavailable")
+        prepare_upload(file_path, Path(file_path), client, get_s3_bucket_name())
+    else:
+        prepare_upload(file_path, Path(file_path))

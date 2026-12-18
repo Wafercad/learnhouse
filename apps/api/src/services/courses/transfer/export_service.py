@@ -28,6 +28,7 @@ from src.db.users import PublicUser, AnonymousUser, APITokenUser
 from src.security.rbac import check_resource_access, AccessAction
 
 from .models import ExportManifest, ExportCourseInfo
+from src.services.blocks.inline_images import derived_files
 from .storage_utils import read_file_content, list_directory, walk_directory
 
 # File extensions that are already compressed — use ZIP_STORED to skip
@@ -347,7 +348,10 @@ def _export_directory_to_zip(
     # with '/' so ZIP entry names never pick up os.sep ('\') on Windows.
     source_prefix = source_path.replace("\\", "/").rstrip("/") + "/"
     for root, dirs, files in walk_directory(source_path):
+        previews = derived_files(root, files)
         for filename in files:
+            if filename in previews:
+                continue
             file_path = f"{root.rstrip('/')}/{filename}".replace("\\", "/")
             rel_path = file_path.removeprefix(source_prefix)
             content = read_file_content(file_path)
