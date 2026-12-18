@@ -27,7 +27,7 @@ _MODULE = "src.services.auth.oidc"
 def _cfg() -> OIDCConfig:
     return OIDCConfig(
         issuer="https://idp.test",
-        client_id="cloud-campus",
+        client_id="academy-sso",
         client_secret=None,
         redirect_uri="https://campus.test/auth/sso/callback",
         scopes="openid email profile",
@@ -67,7 +67,7 @@ async def test_build_authorization_url_stashes_state_and_carries_pkce():
         url, state = await oidc.build_authorization_url(_cfg(), "wc-academy")
 
     assert url.startswith("https://idp.test/oauth/authorize?")
-    assert "client_id=cloud-campus" in url
+    assert "client_id=academy-sso" in url
     assert "code_challenge_method=S256" in url
     assert "code_challenge=" in url
     assert f"state={state}" in url
@@ -257,7 +257,7 @@ def test_role_id_for_maps_wafercad_roles():
     # author courses (5) rather than administer the instance (1).
     assert oidc._role_id_for("super_admin", cfg) == 5
     assert oidc._role_id_for("Super_Admin", cfg) == 5  # case-insensitive
-    # Everyone else does their job in Cloud Campus and arrives here as a member.
+    # Everyone else does their job in Academy and arrives here as a member.
     assert oidc._role_id_for("student", cfg) == 4
     assert oidc._role_id_for("instructor", cfg) == 4
     assert oidc._role_id_for("institution_admin", cfg) == 4

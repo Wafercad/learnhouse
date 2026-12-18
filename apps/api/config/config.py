@@ -194,7 +194,7 @@ def get_learnhouse_config() -> LearnHouseConfig:
         else yaml_config.get("general", {}).get("saas_mode", False)
     )
 
-    # Wafercad Cloud Campus: enable the service-integration token (flagged API
+    # Wafercad Academy: enable the service-integration token (flagged API
     # token + on-behalf-of trail access for the campus BFF). Default false =
     # stock Community-Edition behaviour (the flag/allowlist/dependency are inert).
     env_wafercad_si = os.environ.get("WAFERCAD_SERVICE_INTEGRATION_ENABLED", "None")

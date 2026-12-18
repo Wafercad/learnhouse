@@ -60,7 +60,7 @@ async def get_non_api_token_user(user = Depends(get_current_user)):
 
 
 async def get_authoring_principal(user = Depends(get_current_user)):
-    """``get_non_api_token_user``, plus the Cloud Campus service-integration token.
+    """``get_non_api_token_user``, plus the Academy service-integration token.
 
     The course Markdown importer uploads a lesson's images as blocks, and a
     block upload names the activity it attaches to, so it cannot be done before
@@ -195,7 +195,7 @@ v1_router.include_router(
     # anonymous visitors. Anonymous access is gated per-handler: GET block
     # handlers run RBAC + org-membership checks in the service layer; POST
     # block handlers (creates) require ownership via check_resource_access.
-    # The Cloud Campus service token is admitted too (feature-flagged) so the
+    # The Academy service token is admitted too (feature-flagged) so the
     # course Markdown importer can attach a lesson's images.
     dependencies=[Depends(get_authoring_principal)]
 )

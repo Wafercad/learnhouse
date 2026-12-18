@@ -1,8 +1,8 @@
 # Wafercad service-integration token — LearnHouse fork change spec
 
 **Status:** spec (2026-08-25). Target repo: this fork (`Wafercad/learnhouse`, AGPL-3.0).
-**Consumer:** `eda-services/campus_service` (the Cloud Campus BFF). See the WCS-side design in
-`eda-services/docs/CLOUD_CAMPUS_ARCHITECTURE.md` §5.2 (this is the "thin additive fork" it
+**Consumer:** `eda-services/campus_service` (the Academy BFF). See the WCS-side design in
+`eda-services/docs/ACADEMY_ARCHITECTURE.md` §5.2 (this is the "thin additive fork" it
 refers to).
 
 This change is **contained to the AGPL fork** and remains AGPL. `campus_service` calls it only
@@ -13,7 +13,7 @@ boundary.
 
 ## 1. Why
 
-WCC runs LearnHouse as a **single-org** (Community Edition) headless engine, with
+WCA runs LearnHouse as a **single-org** (Community Edition) headless engine, with
 `campus_service` as the sole tenant fence and a **pure BFF** (the browser never holds a
 LearnHouse token). For that, `campus_service` must, using one platform credential, act on a
 **specific learner's** learning records within the one campus org:
@@ -113,7 +113,7 @@ timestamp. This is the "campus acted as learner X" trail (mirrors the audit expe
 
 ### 3.6 Config + minting
 - Config flag `WAFERCAD_SERVICE_INTEGRATION_ENABLED` (default **false**) gates §3.2–§3.4 — with
-  it off, the fork behaves like stock CE. Set true in WCC deployments.
+  it off, the fork behaves like stock CE. Set true in WCA deployments.
 - Mint the token via a **superadmin-only** path (extend `cli.py` or a `require_superadmin`
   route — not the public API): create an org-scoped `lh_` token for the campus org with
   `is_service_integration=true` and the needed `rights` (usergroups rw, assignments rw, trails
@@ -122,7 +122,7 @@ timestamp. This is the "campus acted as learner X" trail (mirrors the audit expe
 
 ### 3.7 Authoring-only sessions
 
-With the flag on, Cloud Campus is the learners' only way in, so LearnHouse sessions
+With the flag on, Academy is the learners' only way in, so LearnHouse sessions
 are for authors. `get_current_user` calls `require_authoring_session` for every
 session (cookie or Bearer JWT): it admits a superadmin or a user whose role in some
 org has `courses.action_create`, and answers 403 to anyone else. Without it, any

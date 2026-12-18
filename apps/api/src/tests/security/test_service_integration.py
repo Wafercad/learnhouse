@@ -180,7 +180,7 @@ def test_service_integration_allowed_is_false_for_a_session_user(monkeypatch):
     assert si.service_integration_allowed(object()) is False
 
 
-# --- authoring-only sessions (learners use Cloud Campus) ----------------------
+# --- authoring-only sessions (learners use Academy) ----------------------
 
 
 async def test_learner_session_is_refused_when_feature_on(db, monkeypatch, regular_user):
