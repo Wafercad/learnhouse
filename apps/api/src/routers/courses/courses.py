@@ -1,9 +1,9 @@
-from typing import List, Optional
+from typing import Annotated, List, Optional
 import json
 import os
 from fastapi import APIRouter, Depends, HTTPException, UploadFile, Form, Request, Query, BackgroundTasks
 from fastapi.responses import FileResponse
-from pydantic import BaseModel, field_validator
+from pydantic import BaseModel, Field, field_validator
 
 from sqlmodel import select
 from sqlmodel.ext.asyncio.session import AsyncSession
@@ -25,6 +25,7 @@ from src.db.courses.courses import (
 from src.security.auth import get_current_user
 from src.security.features_utils.dependencies import require_courses_feature
 from src.security.rbac import check_resource_access, AccessAction
+from src.services.courses.cover_metadata import published_course_covers
 from src.services.courses.courses import (
     create_course,
     get_course,
@@ -124,6 +125,17 @@ def _validated_export_path(zip_path: str) -> str:
 
 
 # Static routes must come before dynamic /{course_uuid} routes
+@router.post("/orgs/{org_id}/cover-metadata", summary="Resolve published catalog thumbnails")
+async def api_course_cover_metadata(
+    request: Request,
+    org_id: int,
+    course_uuids: Annotated[list[Annotated[str, Field(min_length=1, max_length=128)]], Field(min_length=1, max_length=32)],
+    db_session: AsyncSession = Depends(get_db_session),
+    current_user=Depends(get_current_user),
+) -> list[dict[str, str]]:
+    return await published_course_covers(request, db_session, current_user, org_id, course_uuids)
+
+
 @router.post(
     "/export/batch",
     summary="Export multiple courses as ZIP",
