@@ -471,10 +471,12 @@ async def api_get_course_meta(
     slim: bool = False,
     db_session: AsyncSession = Depends(get_db_session),
     current_user: PublicUser = Depends(get_current_user),
+    include_chapters: bool = True,
 ) -> FullCourseRead:
     """
     Get single Course Metadata (chapters, activities) by course_uuid.
     Use slim=true to exclude heavy activity content/details (useful for navigation).
+    Set include_chapters=false for course-level fields such as the cover.
     """
     # SECURITY: with_unpublished_activities is client-controlled and is passed
     # straight through to the data layer without any privilege gating. Only
@@ -495,7 +497,8 @@ async def api_get_course_meta(
             with_unpublished_activities = False
 
     return await get_course_meta(
-        request, course_uuid, with_unpublished_activities, current_user=current_user, db_session=db_session, slim=slim
+        request, course_uuid, with_unpublished_activities, current_user=current_user, db_session=db_session,
+        slim=slim, include_chapters=include_chapters,
     )
 
 

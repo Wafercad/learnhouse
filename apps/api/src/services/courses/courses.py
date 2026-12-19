@@ -153,6 +153,7 @@ async def get_course_meta(
     current_user: PublicUser | AnonymousUser,
     db_session: AsyncSession,
     slim: bool = False,
+    include_chapters: bool = True,
 ) -> FullCourseRead:
     # Avoid circular import
     from src.services.courses.chapters import get_course_chapters
@@ -199,8 +200,11 @@ async def get_course_meta(
     # hide it from those who should see it). Only the anonymous view is uniform
     # (always the public, fully-stripped projection), so restrict the shared
     # cache to anonymous readers.
-    is_anonymous = isinstance(current_user, AnonymousUser)
-    if is_anonymous and course.published and not with_unpublished_activities:
+    cache_outline = (
+        include_chapters and isinstance(current_user, AnonymousUser)
+        and course.published and not with_unpublished_activities
+    )
+    if cache_outline:
         from src.services.courses.cache import get_cached_course_meta
         cached = get_cached_course_meta(course_uuid, slim)
         if cached is not None:
@@ -209,7 +213,7 @@ async def get_course_meta(
     # Get course chapters — pass the already-loaded course to skip the
     # duplicate SELECT inside get_course_chapters.
     chapters = []
-    if course.id is not None:
+    if include_chapters and course.id is not None:
         chapters = await get_course_chapters(
             request,
             course.id,
@@ -242,7 +246,7 @@ async def get_course_meta(
 
     # Cache only the anonymous (public, uniformly-stripped) view. See the read
     # path above for why per-user views must not populate this shared key.
-    if is_anonymous and course.published and not with_unpublished_activities:
+    if cache_outline:
         from src.services.courses.cache import set_cached_course_meta
         set_cached_course_meta(course_uuid, slim, course_read.model_dump())
 
