@@ -136,6 +136,29 @@ class TestGetCourseMeta:
     """Tests for get_course_meta()."""
 
     @pytest.mark.asyncio
+    async def test_course_fields_only_check_access_without_loading_or_caching_outline(
+        self, db, org, course, mock_request
+    ):
+        viewer = AnonymousUser()
+        with (
+            patch("src.services.courses.courses.check_resource_access", new_callable=AsyncMock) as access,
+            patch("src.services.courses.chapters.get_course_chapters", new_callable=AsyncMock) as chapters,
+            patch("src.services.courses.cache.get_cached_course_meta") as cached,
+            patch("src.services.courses.cache.set_cached_course_meta") as store,
+        ):
+            result = await get_course_meta(mock_request, course.course_uuid, False, viewer, db,
+                                           slim=True, include_chapters=False)
+        access.assert_awaited_once_with(mock_request, db, viewer, course.course_uuid,
+                                        AccessAction.READ, context=AccessContext.DASHBOARD)
+        assert result.org_uuid == org.org_uuid
+        assert result.thumbnail_image == course.thumbnail_image
+        assert result.published == course.published
+        assert result.chapters == []
+        chapters.assert_not_called()
+        cached.assert_not_called()
+        store.assert_not_called()
+
+    @pytest.mark.asyncio
     async def test_get_course_meta_returns_cached_payload(
         self, db, org, course, admin_user, mock_request
     ):
